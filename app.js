@@ -35,14 +35,14 @@ function saveContact(name, number) {
   return true;
 }
 
-// 30+ Apps & Android Intent / Deep Links Directory
+// 30+ Apps & Deep Links Directory
 const APP_DIRECTORY = {
-  whatsapp: { url: 'https://wa.me/', intent: 'intent://send#Intent;package=com.whatsapp;scheme=whatsapp;end' },
-  youtube: { url: 'https://www.youtube.com/', intent: 'intent://www.youtube.com/#Intent;package=com.google.android.youtube;scheme=https;end' },
-  yt: { url: 'https://www.youtube.com/', intent: 'intent://www.youtube.com/#Intent;package=com.google.android.youtube;scheme=https;end' },
-  instagram: { url: 'https://www.instagram.com/', intent: 'intent://instagram.com/#Intent;package=com.instagram.android;scheme=https;end' },
-  insta: { url: 'https://www.instagram.com/', intent: 'intent://instagram.com/#Intent;package=com.instagram.android;scheme=https;end' },
-  telegram: { url: 'https://t.me/', intent: 'intent://resolve#Intent;package=org.telegram.messenger;scheme=tg;end' },
+  whatsapp: { url: 'https://wa.me/' },
+  youtube: { url: 'https://www.youtube.com/' },
+  yt: { url: 'https://www.youtube.com/' },
+  instagram: { url: 'https://www.instagram.com/' },
+  insta: { url: 'https://www.instagram.com/' },
+  telegram: { url: 'https://t.me/' },
   chrome: { url: 'https://www.google.com/' },
   google: { url: 'https://www.google.com/' },
   maps: { url: 'https://maps.google.com/' },
@@ -113,6 +113,13 @@ function launchUrl(url) {
   window.location.href = url;
 }
 
+function appShortcut(name) {
+  const entry = APP_DIRECTORY[String(name || '').toLowerCase()];
+  if (!entry) return false;
+  launchUrl(entry.url);
+  return true;
+}
+
 // Instant Free Web Knowledge (Wikipedia REST API - No API Key Needed)
 async function quickWebLookup(query) {
   try {
@@ -151,12 +158,12 @@ async function runOfflineAssistant(rawText) {
   const original = rawText.trim();
   const t = original.toLowerCase().replace(/[?!.,]+$/g, '').trim();
 
-  // 1. Greetings & Small Talk (100+ variations)
-  if (/^(hi|hello|hey|namaste|namaskar|salam|yo|jarvis|sun|suno|hello jarvis|hi jarvis|kaise ho|kya haal hai|how are you|good morning|good night|good evening|thanks|thank you|shukriya)\b/i.test(t)) {
+  // 1. Greetings & Small Talk
+  if (/^(hi|hello|hey|namaste|namaskar|salam|yo|jarvis|sun|suno|hello jarvis|hi jarvis|kaise ho|kya haal hai|kya hal hai|how are you|good morning|good night|good evening|thanks|thank you|shukriya)\b/i.test(t)) {
     let reply = 'Ji boss! Bataiye kya command hai? Main apps khol sakta hoon, YouTube play, WhatsApp message, call, navigation aur web search kar sakta hoon.';
     if (/good morning/i.test(t)) reply = 'Good morning boss! Aaj kya plan hai?';
     else if (/good night/i.test(t)) reply = 'Good night boss! System standby par ja raha hai.';
-    else if (/kaise ho|kya haal|how are you/i.test(t)) reply = 'Main bilkul active aur ready hoon boss! Aap bataiye kya help karoon?';
+    else if (/kaise ho|kya haal|kya hal|how are you/i.test(t)) reply = 'Main bilkul badhiya aur ready hoon boss! Aap bataiye kya help karoon?';
     else if (/thanks|thank you|shukriya/i.test(t)) reply = 'Welcome boss! Kabhi bhi command dijiye.';
     addMessage('assistant', reply);
     speak(reply);
@@ -167,7 +174,7 @@ async function runOfflineAssistant(rawText) {
   if (/\b(what can you do|help|commands|features|kya kar sakte ho|tum kya kar sakte ho)\b/i.test(t)) {
     const reply =
       'Boss, main ye sab commands offline aur web se chala sakta hoon:\n' +
-      '• Apps kholna: "WhatsApp kholo", "Instagram open karo", "Spotify chalao"\n' +
+      '• Apps kholna: "WhatsApp kholo", "Insta open karo", "Spotify chalao"\n' +
       '• YouTube: "YT pe Mr Indian Hacker ka video play karo"\n' +
       '• WhatsApp Message: "Ajay ko WhatsApp pe message karo: Hello"\n' +
       '• Contact Save: "Save contact Ajay 9876543210"\n' +
@@ -180,7 +187,7 @@ async function runOfflineAssistant(rawText) {
     return true;
   }
 
-  // 3. Save Contact Command: "save contact ajay 9876543210"
+  // 3. Save Contact Command
   const saveMatch = t.match(/^(?:save|add)\s+contact\s+([a-z0-9_ ]+?)\s+(\+?\d[\d\s-]{8,})$/i);
   if (saveMatch) {
     const name = saveMatch[1].trim();
@@ -195,7 +202,7 @@ async function runOfflineAssistant(rawText) {
     return true;
   }
 
-  // 4. Math Calculator: "calculate 45 * 18" or "25 + 75 kitna hota hai"
+  // 4. Math Calculator
   const mathMatch = original.match(/^(?:calculate|calc|solve|hisab)?\s*([\d\s+\-*/().%]+?)(?:\s*(?:kitna hota hai|kya hoga|=))?$/i);
   if (mathMatch && /[\d]\s*[+\-*/%]\s*[\d]/.test(mathMatch[1])) {
     try {
@@ -213,7 +220,6 @@ async function runOfflineAssistant(rawText) {
   }
 
   // 5. YouTube Search / Play / Operate
-  const ytRegex = /^(?:(?:yt|youtube)\s*(?:pe|par|mein|me|on)?\s+(.+?)|(.+?)\s+(?:yt|youtube)\s*(?:pe|par|mein|me|on)?\s*(?:play|chalao|chala do|dikhao|search|kholo)?)$/i;
   if (/\b(yt|youtube)\b/i.test(t) && !/^(?:open|launch|kholo|खोलो)\s+(?:yt|youtube)$/i.test(t)) {
     let query = original
       .replace(/\b(yt|youtube|pe|par|mein|me|on|ka|ki|ke|video|videos|song|gaana|play|chalao|chala do|dikhao|search|karo|open|kholo)\b/gi, ' ')
@@ -247,12 +253,7 @@ async function runOfflineAssistant(rawText) {
     }
   }
 
-  // 7. WhatsApp Message Command (Hindi / Hinglish / English)
-  // Examples:
-  // "ajay ko massage karo whatsapp mai"
-  // "ajay ko whatsapp pe hi bhejo"
-  // "send whatsapp message to ajay saying hello bhai"
-  // "whatsapp 9876543210 hello"
+  // 7. WhatsApp Message Command
   if (/\b(whatsapp|wa|message|massage|msg)\b/i.test(t) && !/^(?:open|launch|kholo|खोलो)\s+(?:whatsapp|wa)$/i.test(t)) {
     let target = '';
     let msgText = '';
@@ -330,7 +331,6 @@ async function runOfflineAssistant(rawText) {
   }
 
   // 10. Direct App Open Command (30+ Apps)
-  // Matches: "open whatsapp", "whatsapp kholo", "instagram chalu karo", "launch telegram", etc.
   const openAppMatch = t.match(/^(?:(?:open|launch|start|run|kholo|khol do|chalu karo|chalao|खोलो)\s+([a-z0-9 ]+)|([a-z0-9 ]+?)\s+(?:open|launch|start|kholo|khol do|chalu karo|chalao|खोलो))$/i);
   if (openAppMatch) {
     const appName = (openAppMatch[1] || openAppMatch[2] || '').trim().toLowerCase();
@@ -342,7 +342,6 @@ async function runOfflineAssistant(rawText) {
       launchUrl(appEntry.url);
       return true;
     } else if (appName && appName.split(' ').length <= 2) {
-      // Unknown app fallback: Google/Play Store search
       const url = `https://play.google.com/store/search?q=${encodeURIComponent(appName)}&c=apps`;
       const reply = `"${appName}" direct web link list mein nahi hai, isliye Play Store search khol raha hoon boss.`;
       addMessage('assistant', reply, url);
@@ -420,7 +419,7 @@ async function runOfflineAssistant(rawText) {
     return true;
   }
 
-  // 13. Explicit Web Search Command ("google pe ... search karo", "search ...", "web search ...")
+  // 13. Explicit Web Search Command
   if (/\b(google|search|khojo|dhundo|web search)\b/i.test(t)) {
     const q = original
       .replace(/\b(google|pe|par|mein|me|on|web|search|khojo|dhundo|karo|please)\b/gi, ' ')
@@ -455,11 +454,11 @@ async function askJarvis(text) {
   addMessage('user', text);
   input.value = '';
 
-  // Step 1: Pehle Offline Assistant try karega (1000+ local & app commands)
+  // Step 1: Pehle Offline Assistant try karega
   const handledLocally = await runOfflineAssistant(text);
   if (handledLocally) return;
 
-  // Step 2: Agar command general question hai toh AI + Automatic Web Search Fallback chalega
+  // Step 2: AI + Automatic Web Search Fallback
   stateLabel.textContent = 'THINKING';
   subLabel.textContent = 'Jarvis is thinking & checking web...';
 
@@ -501,7 +500,6 @@ async function askJarvis(text) {
     addMessage('assistant', answer);
     speak(answer);
   } catch (error) {
-    // Automatic Web + Wikipedia Fallback agar API key invalid ho ya offline/quota issue ho
     const wiki = await quickWebLookup(text);
     const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(text)}`;
     if (wiki) {
@@ -519,6 +517,63 @@ async function askJarvis(text) {
   }
 }
 
+function normalizeSpeechText(rawTranscript) {
+  let s = String(rawTranscript || '').trim();
+
+  const devanagariWordMap = {
+    'ओपन': 'open',
+    'खोलो': 'kholo',
+    'खोल': 'khol',
+    'चलाओ': 'chalao',
+    'चला': 'chala',
+    'प्ले': 'play',
+    'सर्च': 'search',
+    'करो': 'karo',
+    'यूट्यूब': 'youtube',
+    'इंस्टा': 'insta',
+    'इंस्टाग्राम': 'instagram',
+    'व्हाट्सएप': 'whatsapp',
+    'व्हॉट्सएप': 'whatsapp',
+    'टेलीग्राम': 'telegram',
+    'मैप्स': 'maps',
+    'गूगल': 'google',
+    'क्रोम': 'chrome',
+    'स्पॉटिफाई': 'spotify',
+    'मैसेज': 'message',
+    'मसाज': 'message',
+    'कॉल': 'call',
+    'टाइम': 'time',
+    'डेट': 'date',
+    'क्या': 'kya',
+    'हाल': 'haal',
+    'है': 'hai',
+    'हैं': 'hain',
+    'कैसे': 'kaise',
+    'हो': 'ho',
+    'नमस्ते': 'namaste',
+    'हेलो': 'hello',
+    'हाय': 'hi'
+  };
+
+  s = s
+    .split(/\s+/)
+    .map((word) => {
+      const cleanWord = word.replace(/^[।,?!.;:"'()]+|[।,?!.;:"'()]+$/g, '');
+      return devanagariWordMap[cleanWord] || cleanWord;
+    })
+    .join(' ');
+
+  s = s
+    .replace(/\bista\b|\binsta gram\b|\binstgram\b/gi, 'instagram')
+    .replace(/\byou tube\b|\byutube\b|\bwt\b/gi, 'youtube')
+    .replace(/\bwhat's app\b|\bwatsapp\b|\bwhat app\b/gi, 'whatsapp')
+    .replace(/\bkya hal hai\b|\bkya haal he\b/gi, 'kya haal hai')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  return s;
+}
+
 $('sendBtn').addEventListener('click', () => askJarvis(input.value));
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter') askJarvis(input.value); });
 document.querySelectorAll('[data-command]').forEach(btn => btn.addEventListener('click', () => askJarvis(btn.dataset.command)));
@@ -531,24 +586,52 @@ $('clearBtn').addEventListener('click', () => {
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (SpeechRecognition) {
   const recognition = new SpeechRecognition();
-  recognition.lang = 'hi-IN';
+  recognition.lang = localStorage.getItem('jarvis_stt_lang') || 'en-IN';
   recognition.continuous = false;
   recognition.interimResults = false;
+
   micBtn.addEventListener('click', () => {
-    try { recognition.start(); } catch (_) {}
+    try {
+      recognition.lang = localStorage.getItem('jarvis_stt_lang') || 'en-IN';
+      recognition.start();
+    } catch (_) {}
   });
+
   recognition.onstart = () => {
     micBtn.classList.add('listening');
     stateLabel.textContent = 'LISTENING';
-    subLabel.textContent = 'I am listening...';
+    subLabel.textContent = `Listening (${recognition.lang})...`;
   };
+
   recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    askJarvis(transcript);
+    const raw = event.results[0][0].transcript;
+    const normalized = normalizeSpeechText(raw);
+
+    if (/^(hindi mode|switch to hindi)$/i.test(normalized)) {
+      localStorage.setItem('jarvis_stt_lang', 'hi-IN');
+      recognition.lang = 'hi-IN';
+      const msg = 'Speech language Hindi (hi-IN) set kar di gayi hai boss.';
+      addMessage('assistant', msg);
+      speak(msg);
+      return;
+    }
+
+    if (/^(english mode|hinglish mode|switch to english)$/i.test(normalized)) {
+      localStorage.setItem('jarvis_stt_lang', 'en-IN');
+      recognition.lang = 'en-IN';
+      const msg = 'Speech language English/Hinglish (en-IN) set kar di gayi hai boss.';
+      addMessage('assistant', msg);
+      speak(msg);
+      return;
+    }
+
+    askJarvis(normalized);
   };
+
   recognition.onerror = () => {
     addMessage('assistant', 'Voice input nahi chal paya boss. Microphone permission aur Chrome browser check karo.');
   };
+
   recognition.onend = () => {
     micBtn.classList.remove('listening');
     stateLabel.textContent = 'SYSTEM STANDBY';
