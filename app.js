@@ -1,5 +1,5 @@
 // Set this to your deployed Cloudflare Worker URL, e.g. https://jarvis-api.YOUR-SUBDOMAIN.workers.dev
-const AI_ENDPOINT = 'jarvis-ai.nhazarika350.workers.dev';
+const AI_ENDPOINT = 'https://jarvis-ai.nhazarika350.workers.dev';
 
 const $ = (id) => document.getElementById(id);
 const messages = $('messages');
